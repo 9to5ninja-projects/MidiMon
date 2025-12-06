@@ -28,3 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Created `midimon.core.visuals.Visualizer` to generate visual traits (Color, Shape, Aura, Limbs).
     - Updated `midimon.cli` to display full Creature Card (Type + Stats + Visuals) and include visuals in JSON scan output.
     - Verified with real Lakh MIDI dataset files.
+- **Phase 3 Start (Web Interface):**
+    - Created Flask application `midimon.web.app` to handle MIDI uploads and analysis.
+    - Built responsive HTML/CSS frontend with Drag & Drop support.
+    - Implemented dynamic creature visualization using CSS/JS based on `Visualizer` traits (Color, Shape, Aura).
+    - Added animated stat bars and detailed creature description to the web UI.

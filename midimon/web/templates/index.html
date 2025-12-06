@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MidiMon - MIDI Monster Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 MidiMon 🐉</h1>
+            <p>Drop a MIDI file to discover the creature inside!</p>
+        </header>
+
+        <div class="upload-zone" id="dropZone">
+            <p>Drag & Drop MIDI file here or Click to Upload</p>
+            <input type="file" id="fileInput" accept=".mid,.midi" hidden>
+        </div>
+
+        <div id="loading" class="hidden">
+            <div class="spinner"></div>
+            <p>Analyzing Genome...</p>
+        </div>
+
+        <div id="result" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2 id="creatureType">UNKNOWN TYPE</h2>
+                    <span id="creatureFile" class="filename">song.mid</span>
+                </div>
+                
+                <div class="visual-container" id="visualContainer">
+                    <!-- Creature Sprite will be drawn here -->
+                    <div id="creatureSprite"></div>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-row">
+                        <span class="stat-label">HP</span>
+                        <div class="stat-bar-bg"><div class="stat-bar" id="barHP"></div></div>
+                        <span class="stat-val" id="valHP">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">ATK</span>
+                        <div class="stat-bar-bg"><div class="stat-bar" id="barAttack"></div></div>
+                        <span class="stat-val" id="valAttack">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">DEF</span>
+                        <div class="stat-bar-bg"><div class="stat-bar" id="barDefense"></div></div>
+                        <span class="stat-val" id="valDefense">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">SPD</span>
+                        <div class="stat-bar-bg"><div class="stat-bar" id="barSpeed"></div></div>
+                        <span class="stat-val" id="valSpeed">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">S.ATK</span>
+                        <div class="stat-bar-bg"><div class="stat-bar" id="barSpAtk"></div></div>
+                        <span class="stat-val" id="valSpAtk">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">S.DEF</span>
+                        <div class="stat-bar-bg"><div class="stat-bar" id="barSpDef"></div></div>
+                        <span class="stat-val" id="valSpDef">0</span>
+                    </div>
+                </div>
+
+                <div class="traits-box">
+                    <p id="visualDesc">A strange creature...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
