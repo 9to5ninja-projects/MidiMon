@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Initial project structure created.
+- `README.md` with project overview, core concepts, and quick start guide.
+- `DESIGN.md` containing comprehensive design document, roadmap, and game mechanics (consolidated from brainstorming sessions).
+- `requirements.txt` listing Python dependencies.
+- `midimon` package structure initialized.
+- Git repository initialized with remote origin.
+- **Phase 1 Complete:**
+    - `midimon.core.genome.MidiGenome` class implemented for feature extraction (Tempo, Key, Density, Complexity, Entropy).
+    - `midimon.cli` tool created for single-file analysis and directory scanning.
+    - Unit tests added in `tests/test_genome.py`.
