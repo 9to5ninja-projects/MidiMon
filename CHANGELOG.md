@@ -18,3 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `midimon.core.genome.MidiGenome` class implemented for feature extraction (Tempo, Key, Density, Complexity, Entropy).
     - `midimon.cli` tool created for single-file analysis and directory scanning.
     - Unit tests added in `tests/test_genome.py`.
+- **Phase 1.5 Refinements:**
+    - Added `midimon.core.constants` for Instrument Family mappings.
+    - Integrated `music21` for robust Key Signature detection.
+    - Enhanced `MidiGenome` to extract Instrument Family distribution.

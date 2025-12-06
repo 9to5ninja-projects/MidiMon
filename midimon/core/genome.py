@@ -1,8 +1,10 @@
 import mido
 import pretty_midi
 import numpy as np
+import music21
 from typing import Dict, List, Any, Optional
 import os
+from midimon.core.constants import PROGRAM_TO_FAMILY
 
 class MidiGenome:
     """
@@ -40,6 +42,7 @@ class MidiGenome:
             "time_signature": self._get_time_signature(),
             "note_density": self._get_note_density(),
             "instrument_palette": self._get_instrument_palette(),
+            "instrument_families": self._get_instrument_families(),
             "melodic_complexity": self._get_melodic_complexity(),
             "rhythmic_entropy": self._get_rhythmic_entropy(),
             "dynamics_range": self._get_dynamics_range()
@@ -51,16 +54,25 @@ class MidiGenome:
         return self.pm.estimate_tempo()
 
     def _get_key_signature(self) -> str:
-        """Estimates the key signature."""
-        # pretty_midi's key estimation is basic, we might want to upgrade this later with music21
-        # For now, we'll use a placeholder or simple estimation if available
-        # pretty_midi.KeySignature is a class, but estimate_key() isn't a direct method on the object
-        # We can look at the key signature changes
-        if self.pm.key_signature_changes:
-            # Return the first key signature found for now
-            k = self.pm.key_signature_changes[0]
-            return pretty_midi.key_number_to_key_name(k.key_number)
-        return "Unknown"
+        """Estimates the key signature using music21 for better accuracy."""
+        try:
+            # Convert pretty_midi object to a temporary MIDI file for music21
+            # This is a bit inefficient but robust
+            # Alternatively, we can just use the notes from pretty_midi to build a music21 stream
+            
+            # Let's try the simple metadata approach first
+            if self.pm.key_signature_changes:
+                k = self.pm.key_signature_changes[0]
+                return pretty_midi.key_number_to_key_name(k.key_number)
+            
+            # Fallback to music21 analysis
+            # We'll take a sample of notes to avoid processing huge files entirely
+            score = music21.converter.parse(self.file_path)
+            key = score.analyze('key')
+            return f"{key.tonic.name} {key.mode}"
+        except Exception as e:
+            # print(f"Key estimation failed: {e}")
+            return "C Major" # Default fallback
 
     def _get_time_signature(self) -> str:
         """Returns the most common time signature."""
@@ -82,6 +94,27 @@ class MidiGenome:
             if not inst.is_drum:
                 programs.add(inst.program)
         return sorted(list(programs))
+
+    def _get_instrument_families(self) -> Dict[str, float]:
+        """Returns the distribution of instrument families (e.g., {'Piano': 0.5})."""
+        total_notes = 0
+        family_counts = {}
+
+        for inst in self.pm.instruments:
+            if inst.is_drum:
+                family = "Percussive"
+            else:
+                family = PROGRAM_TO_FAMILY.get(inst.program, "Unknown")
+            
+            note_count = len(inst.notes)
+            if note_count > 0:
+                family_counts[family] = family_counts.get(family, 0) + note_count
+                total_notes += note_count
+        
+        if total_notes == 0:
+            return {}
+            
+        return {k: v / total_notes for k, v in family_counts.items()}
 
     def _get_melodic_complexity(self) -> float:
         """

@@ -33,6 +33,8 @@ class TestMidiGenome(unittest.TestCase):
         self.assertGreater(features['duration'], 0)
         self.assertGreater(features['note_density'], 0)
         self.assertEqual(features['instrument_palette'], [0])
+        self.assertIn('Piano', features['instrument_families'])
+        self.assertAlmostEqual(features['instrument_families']['Piano'], 1.0)
         print("\nExtracted Features:", features)
 
 if __name__ == '__main__':
