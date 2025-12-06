@@ -25,5 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Phase 2 Start (Taxonomy):**
     - Implemented `midimon.core.taxonomy.Taxonomist` to classify creatures into 6 types (Percussive, Harmonic, Melodic, Ambient, Dissonant, Symphonic).
     - Added Stat Calculation logic based on genome features (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def).
-    - Updated `midimon.cli` to display full Creature Card (Type + Stats) in the terminal.
+    - Created `midimon.core.visuals.Visualizer` to generate visual traits (Color, Shape, Aura, Limbs).
+    - Updated `midimon.cli` to display full Creature Card (Type + Stats + Visuals) and include visuals in JSON scan output.
     - Verified with real Lakh MIDI dataset files.

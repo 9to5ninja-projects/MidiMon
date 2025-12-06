@@ -4,6 +4,7 @@ import sys
 import os
 from midimon.core.genome import MidiGenome
 from midimon.core.taxonomy import Taxonomist
+from midimon.core.visuals import Visualizer
 
 def analyze_file(file_path):
     """Analyzes a single MIDI file and prints the creature details."""
@@ -19,6 +20,9 @@ def analyze_file(file_path):
         taxonomist = Taxonomist()
         creature = taxonomist.classify(features)
         
+        visualizer = Visualizer()
+        traits = visualizer.generate_traits(features, creature['type'])
+        
         print("\n🎵 MIDI GENOME EXTRACTED 🎵")
         print("-" * 30)
         print(f"File: {features['filename']}")
@@ -28,6 +32,11 @@ def analyze_file(file_path):
         
         print(f"\n🐉 CREATURE GENERATED: {creature['type'].upper()} TYPE")
         print("-" * 30)
+        print(f"Appearance: A {traits['size']}x size {traits['shape']} creature.")
+        print(f"Color: {traits['color']} | Aura: {traits['aura']}")
+        print(f"Features: {traits['limbs']} limbs, {traits['eyes']} eyes.")
+        print("-" * 30)
+        
         for stat, value in creature['stats'].items():
             bar = "█" * (value // 10)
             print(f"{stat:<10} : {value:>3} {bar}")
@@ -53,6 +62,7 @@ def scan_directory(dir_path, output_file):
     print(f"Found {len(midi_files)} MIDI files. Processing...")
     
     taxonomist = Taxonomist()
+    visualizer = Visualizer()
     
     for i, file_path in enumerate(midi_files):
         try:
@@ -60,6 +70,8 @@ def scan_directory(dir_path, output_file):
             features = genome.analyze()
             if features:
                 creature = taxonomist.classify(features)
+                traits = visualizer.generate_traits(features, creature['type'])
+                creature['visuals'] = traits
                 results[os.path.basename(file_path)] = creature
             
             if (i + 1) % 10 == 0:
