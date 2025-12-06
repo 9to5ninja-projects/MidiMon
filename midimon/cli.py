@@ -3,9 +3,10 @@ import json
 import sys
 import os
 from midimon.core.genome import MidiGenome
+from midimon.core.taxonomy import Taxonomist
 
 def analyze_file(file_path):
-    """Analyzes a single MIDI file and prints the genome."""
+    """Analyzes a single MIDI file and prints the creature details."""
     if not os.path.exists(file_path):
         print(f"Error: File not found: {file_path}")
         return
@@ -15,7 +16,24 @@ def analyze_file(file_path):
     features = genome.analyze()
     
     if features:
-        print(json.dumps(features, indent=4))
+        taxonomist = Taxonomist()
+        creature = taxonomist.classify(features)
+        
+        print("\n🎵 MIDI GENOME EXTRACTED 🎵")
+        print("-" * 30)
+        print(f"File: {features['filename']}")
+        print(f"Tempo: {features['tempo']:.1f} BPM")
+        print(f"Key: {features['key_signature']}")
+        print("-" * 30)
+        
+        print(f"\n🐉 CREATURE GENERATED: {creature['type'].upper()} TYPE")
+        print("-" * 30)
+        for stat, value in creature['stats'].items():
+            bar = "█" * (value // 10)
+            print(f"{stat:<10} : {value:>3} {bar}")
+        print("-" * 30)
+        
+        # print(json.dumps(creature, indent=4))
     else:
         print("Failed to analyze file.")
 
@@ -34,12 +52,15 @@ def scan_directory(dir_path, output_file):
 
     print(f"Found {len(midi_files)} MIDI files. Processing...")
     
+    taxonomist = Taxonomist()
+    
     for i, file_path in enumerate(midi_files):
         try:
             genome = MidiGenome(file_path)
             features = genome.analyze()
             if features:
-                results[os.path.basename(file_path)] = features
+                creature = taxonomist.classify(features)
+                results[os.path.basename(file_path)] = creature
             
             if (i + 1) % 10 == 0:
                 print(f"Processed {i + 1}/{len(midi_files)}")

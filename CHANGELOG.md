@@ -22,3 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Added `midimon.core.constants` for Instrument Family mappings.
     - Integrated `music21` for robust Key Signature detection.
     - Enhanced `MidiGenome` to extract Instrument Family distribution.
+- **Phase 2 Start (Taxonomy):**
+    - Implemented `midimon.core.taxonomy.Taxonomist` to classify creatures into 6 types (Percussive, Harmonic, Melodic, Ambient, Dissonant, Symphonic).
+    - Added Stat Calculation logic based on genome features (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def).
+    - Updated `midimon.cli` to display full Creature Card (Type + Stats) in the terminal.
+    - Verified with real Lakh MIDI dataset files.
