@@ -64,3 +64,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
         - Implemented `PartyManager` for persistent storage (`user_party.json`).
         - Added "My Party" tab to the web UI.
         - Added "Save to Party" and "Release" functionality.
+    - **Breeding System:**
+        - Implemented `MutationEngine` for combining two MIDI genomes.
+        - Added `/breed` endpoint supporting both Party members and Library files.
+        - Added Breeding UI with "Slot" selection system.
+        - Implemented "Offspring" generation with combined names and traits.
+    - **Infrastructure & Storage:**
+        - **Database Migration:** Replaced JSON-based party storage with SQLite (`midimon.db`) for scalability.
+        - **Smart File Management:**
+            - Implemented "Transient" analysis: Audio files are converted to MIDI and immediately deleted to save space.
+            - Implemented "Permanent" storage: MIDI files are moved from `uploads/` to `data/storage/midi/` only when saved to Party.
+        - Increased web server upload limit to 100MB.
+        - Added `test_librosa_simple.py` for environment verification.
+

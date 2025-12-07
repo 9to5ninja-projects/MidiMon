@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    console.log("MidiMon JS Loaded"); // Debug log
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('fileInput');
     const loading = document.getElementById('loading');
@@ -37,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (tabName === 'breeding') {
             btnBreeding.classList.add('active');
             breedingView.classList.remove('hidden');
+            loadBreedingParty();
         } else if (tabName === 'battle') {
             btnBattle.classList.add('active');
             battleView.classList.remove('hidden');
@@ -50,7 +52,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnBattle) btnBattle.addEventListener('click', () => switchTab('battle'));
 
     // Drag & Drop handlers
-    dropZone.addEventListener('click', () => fileInput.click());
+    if (dropZone && fileInput) {
+        dropZone.addEventListener('click', () => {
+            console.log("DropZone clicked"); // Debug log
+            fileInput.click();
+        });
+    } else {
+        console.error("DropZone or FileInput not found!");
+    }
     
     dropZone.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -261,66 +270,171 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     // Breeding Logic
+    let selectingForSlot = 0;
     let selectedParent1 = null;
     let selectedParent2 = null;
-    let selectingForSlot = 0; // 1 or 2
+    let offspringCreature = null;
 
-    const slot1 = document.getElementById('slotParent1');
-    const slot2 = document.getElementById('slotParent2');
+    function loadBreedingParty() {
+        fetch('/party')
+            .then(res => res.json())
+            .then(data => {
+                renderBreedingParty(data);
+            })
+            .catch(err => console.error("Failed to load party", err));
+    }
+
+    function renderBreedingParty(creatures) {
+        const grid = document.getElementById('breedingPartyGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        
+        creatures.forEach((c, index) => {
+            const card = document.createElement('div');
+            card.className = 'library-card';
+            card.style.borderTop = `4px solid ${c.visuals.color}`;
+            card.style.cursor = 'pointer';
+            
+            // Simple mini-sprite logic
+            let borderRadius = '50%';
+            if (c.visuals.shape === 'Spiky') borderRadius = '0%';
+            else if (c.visuals.shape === 'Geometric') borderRadius = '10%';
+            else if (c.visuals.shape === 'Glitchy') borderRadius = '5%';
+            
+            card.innerHTML = `
+                <div class="mini-sprite" style="background-color: ${c.visuals.color}; border-radius: ${borderRadius}; box-shadow: 0 0 10px ${c.visuals.color}"></div>
+                <h3>${c.genome.filename}</h3>
+                <p class="type-badge">${c.type}</p>
+            `;
+            
+            card.onclick = () => selectParent(index, c);
+            grid.appendChild(card);
+        });
+    }
+
+    function selectParent(index, creature) {
+        if (selectedParent1 === null) {
+            selectedParent1 = { index, creature };
+            updateSlot(1, creature);
+        } else if (selectedParent2 === null) {
+            if (selectedParent1.index === index) return; // Prevent self-breeding
+            selectedParent2 = { index, creature };
+            updateSlot(2, creature);
+        }
+        
+        checkBreedButton();
+    }
+
+    function updateSlot(slotNum, creature) {
+        const slot = document.getElementById(`slotParent${slotNum}`);
+        slot.innerHTML = `
+            <div class="mini-sprite" style="background-color: ${creature.visuals.color}; width: 50px; height: 50px; margin: 0 auto;"></div>
+            <p>${creature.genome.filename}</p>
+        `;
+        slot.classList.add('filled');
+    }
+
+    window.clearSlot = function(slotNum) {
+        if (slotNum === 1) {
+            selectedParent1 = null;
+            document.getElementById('slotParent1').innerHTML = '<div class="slot-placeholder">Select Parent 1</div>';
+            document.getElementById('slotParent1').classList.remove('filled');
+        } else {
+            selectedParent2 = null;
+            document.getElementById('slotParent2').innerHTML = '<div class="slot-placeholder">Select Parent 2</div>';
+            document.getElementById('slotParent2').classList.remove('filled');
+        }
+        checkBreedButton();
+    };
+
+    function checkBreedButton() {
+        const btn = document.getElementById('btnBreed');
+        btn.disabled = !(selectedParent1 && selectedParent2);
+    }
+
     const btnBreed = document.getElementById('btnBreed');
-
-    if (slot1) {
-        slot1.addEventListener('click', () => {
-            selectingForSlot = 1;
-            switchTab('library');
-            alert("Select a creature from the Library for Parent 1");
-        });
-    }
-
-    if (slot2) {
-        slot2.addEventListener('click', () => {
-            selectingForSlot = 2;
-            switchTab('library');
-            alert("Select a creature from the Library for Parent 2");
-        });
-    }
-
     if (btnBreed) {
         btnBreed.addEventListener('click', () => {
             if (!selectedParent1 || !selectedParent2) return;
             
-            // Show loading state
-            btnBreed.innerText = "BREEDING...";
+            btnBreed.innerText = "Breeding...";
             btnBreed.disabled = true;
-
+            
             fetch('/breed', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    parent1: selectedParent1.path,
-                    parent2: selectedParent2.path
+                    parent1_index: selectedParent1.index,
+                    parent2_index: selectedParent2.index
                 })
             })
             .then(res => res.json())
             .then(data => {
+                btnBreed.innerText = "BREED";
+                btnBreed.disabled = false;
+                
                 if (data.error) {
                     alert(data.error);
                 } else {
-                    // Show result
-                    document.getElementById('breedingResult').classList.remove('hidden');
-                    // Render offspring card (reuse showResult logic but target specific container if needed)
-                    // For simplicity, let's just switch to analyzer view to show the result
-                    switchTab('analyzer');
-                    showResult(data, "Offspring.mid");
+                    showOffspring(data);
                 }
-                btnBreed.innerText = "BREED";
-                btnBreed.disabled = false;
             })
             .catch(err => {
                 console.error(err);
-                alert("Breeding failed!");
                 btnBreed.innerText = "BREED";
                 btnBreed.disabled = false;
+                alert("Breeding failed.");
+            });
+        });
+    }
+
+    function showOffspring(creature) {
+        offspringCreature = creature;
+        const resultDiv = document.getElementById('breedingResult');
+        const cardDiv = document.getElementById('offspringCard');
+        
+        resultDiv.classList.remove('hidden');
+        
+        // Reuse the main result card HTML structure but injected here
+        // Simplified for now
+        const v = creature.visuals;
+        cardDiv.innerHTML = `
+            <div class="card-header">
+                <h2 style="color: ${v.color}">${creature.type.toUpperCase()} TYPE</h2>
+                <span class="filename">${creature.genome.filename}</span>
+            </div>
+            <div class="visual-container">
+                <div id="offspringSprite" style="
+                    width: 100px; height: 100px; 
+                    background-color: ${v.color}; 
+                    border-radius: ${v.shape === 'Spiky' ? '0%' : '50%'};
+                    box-shadow: 0 0 20px ${v.color};
+                    animation: pulse 1s infinite;
+                "></div>
+            </div>
+            <div class="stats-container">
+                <p>HP: ${creature.stats.HP} | ATK: ${creature.stats.Attack} | SPD: ${creature.stats.Speed}</p>
+            </div>
+        `;
+    }
+
+    const btnSaveOffspring = document.getElementById('btnSaveOffspring');
+    if (btnSaveOffspring) {
+        btnSaveOffspring.addEventListener('click', () => {
+            if (!offspringCreature) return;
+            
+            fetch('/party/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(offspringCreature)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) alert(data.error);
+                else {
+                    alert('Offspring saved to Party!');
+                    loadBreedingParty(); // Refresh list
+                }
             });
         });
     }
@@ -331,10 +445,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // Breeding selection
             if (selectingForSlot === 1) {
                 selectedParent1 = creature;
-                updateSlot(slot1, creature);
+                updateSlot(1, creature);
             } else {
                 selectedParent2 = creature;
-                updateSlot(slot2, creature);
+                updateSlot(2, creature);
             }
             selectingForSlot = 0;
             switchTab('breeding');

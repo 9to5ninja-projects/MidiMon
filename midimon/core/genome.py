@@ -46,6 +46,7 @@ class MidiGenome:
 
         self.features = {
             "filename": self.filename,
+            "filepath": self.file_path, # Store absolute path for retrieval
             "duration": self.pm.get_end_time(),
             "tempo": self._get_tempo(),
             "key_signature": self._get_key_signature(),

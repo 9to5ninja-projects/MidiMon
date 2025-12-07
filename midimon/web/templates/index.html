@@ -116,22 +116,30 @@
             <p class="subtitle">Combine two creatures to create a new species!</p>
             
             <div class="breeding-slots">
-                <div class="slot" id="slotParent1">
+                <div class="slot" id="slotParent1" onclick="clearSlot(1)">
                     <div class="slot-placeholder">Select Parent 1</div>
                 </div>
                 <div class="plus-sign">+</div>
-                <div class="slot" id="slotParent2">
+                <div class="slot" id="slotParent2" onclick="clearSlot(2)">
                     <div class="slot-placeholder">Select Parent 2</div>
                 </div>
             </div>
 
             <button id="btnBreed" class="action-btn" disabled>BREED</button>
 
+            <div id="breedingSelection">
+                <h3>Select Parents from Party</h3>
+                <div id="breedingPartyGrid" class="creature-grid">
+                    <!-- Party items injected here -->
+                </div>
+            </div>
+
             <div id="breedingResult" class="hidden">
                 <h3>Offspring Created!</h3>
                 <div class="card" id="offspringCard">
                     <!-- Result will be injected here -->
                 </div>
+                <button id="btnSaveOffspring" class="action-btn">Save to Party</button>
             </div>
         </div>
 
