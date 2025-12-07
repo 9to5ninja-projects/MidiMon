@@ -33,3 +33,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Built responsive HTML/CSS frontend with Drag & Drop support.
     - Implemented dynamic creature visualization using CSS/JS based on `Visualizer` traits (Color, Shape, Aura).
     - Added animated stat bars and detailed creature description to the web UI.
+- **Phase 4 (Battle & Scale):**
+    - **Battle System:**
+        - Implemented `BattleArena` engine with turn-based combat logic.
+        - Added Type Effectiveness chart (Rock-Paper-Scissors mechanics).
+        - Added `/battle` API endpoint.
+        - Added Battle UI tab with fighter selection and real-time battle log.
+        - Added dynamic HP bars and damage feedback in the UI.
+    - **Scanner Improvements:**
+        - Implemented incremental saving (`pokedex.jsonl`) to prevent I/O freezing on large datasets.
+        - Added `scan_errors.log` for dedicated error tracking.
+        - Added robust error handling to skip read-only/existing files.
+        - Switched to `as_completed` for non-blocking progress updates.
+    - **Visuals:**
+        - Added "Pulse" animation to creature sprites based on Tempo.
+    - **Taxonomy & Stats:**
+        - Recalibrated Speed stat calculation (normalized tempo range).
+        - Adjusted "Dissonant" type thresholds to better capture outliers.
+- **Phase 5 (Audio Gateway & Party System):**
+    - **Audio Gateway:**
+        - Added support for `.mp3`, `.wav`, and `.ogg` files via `librosa`.
+        - Implemented `AudioToMidiConverter` with smart instrument mapping (Bass/Piano/Flute based on pitch).
+        - Added "Smart Drum Logic": Generates drums for percussive tracks but suppresses them for melodic/vocal tracks.
+    - **New Creature Type: Glitch:**
+        - Added "Glitch" type for chaotic/noisy audio sources (High Density + High Complexity).
+        - Added "Glass Cannon" stat distribution (High Atk/Sp.Atk, Low HP/Def).
+        - Added "Recoil" battle mechanic: Glitch creatures have a chance to damage themselves when attacking.
+        - Added "Glitchy" visual shape and "Chaotic Glitch" aura with CSS animations.
+    - **Party System:**
+        - Implemented `PartyManager` for persistent storage (`user_party.json`).
+        - Added "My Party" tab to the web UI.
+        - Added "Save to Party" and "Release" functionality.

@@ -16,12 +16,20 @@ Every MIDI file generates a unique feature vector acting as its DNA.
 - **Instrument Palette** → Body Type/Abilities
 - **Dynamics Range** → Attack Power Variance
 
-**Advanced Attributes (Planned):**
-- **Harmonic Stability/Tonal Ambiguity:** Determines "Mental Stability" or special status effects (Confusion/Rage).
-- **Rhythmic Nuance (Syncopation/Groove):** Influences critical hit rates or stun abilities.
-- **Instrument Granularity:** Weighted scores for instrument families (Brass/Strings vs. Synth/FX) affecting base stats.
+### 2. The Audio Gateway (New)
+*From Sound to System.*
+The primary input method is no longer just existing MIDI files, but **any audio source**.
+- **The "Spark" Mechanism:** Players record a sound (humming, clapping, street noise) or upload an MP3.
+- **Audio-to-MIDI Conversion:**
+    - **Pitch Detection (FFT):** Converts melody to note events.
+    - **Onset Detection:** Converts rhythm to note starts.
+    - **Artifacts as Features:** Conversion errors (glitches, noise) are preserved and treated as "Wild" or "Chaos" traits.
+- **Chaos Theory:**
+    - **Clean Audio (Humming):** Results in structured, "Harmonic" or "Melodic" creatures.
+    - **Speech/Rhythm:** Results in "Percussive" creatures.
+    - **Noise/Static:** Results in "Dissonant" or "Glitch" type creatures (High Complexity, High Density).
 
-### 2. Creature Taxonomy & Combat
+### 3. Creature Taxonomy & Combat
 Creatures are classified into types based on musical clustering.
 
 **Types & Advantages:**
@@ -30,6 +38,7 @@ Creatures are classified into types based on musical clustering.
 - ⚡ **Melodic (Lead):** Strong vs. Ambient. High Speed/Special Attack.
 - 🌿 **Ambient (Texture):** Strong vs. Percussive. High HP/Regen.
 - 🌑 **Dissonant (Atonal):** Wildcard. Strong vs. Symphonic? Self-damaging?
+- 👾 **Glitch (Artifact):** (New) Born from messy audio conversion. High stats but unstable (confused/hurts self).
 - ✨ **Symphonic (Orchestral):** Balanced/Legendary. Strong vs. Dissonant.
 
 **Combat Logic:**

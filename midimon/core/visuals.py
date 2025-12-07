@@ -27,8 +27,9 @@ class Visualizer:
         "Harmonic": "Geometric",
         "Melodic": "Streamlined",
         "Ambient": "Amorphous",
-        "Dissonant": "Glitchy",
-        "Symphonic": "Complex"
+        "Dissonant": "Jagged",
+        "Symphonic": "Complex",
+        "Glitch": "Glitchy"
     }
 
     def generate_traits(self, genome: Dict[str, Any], creature_type: str) -> Dict[str, Any]:

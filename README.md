@@ -37,17 +37,24 @@ pip install -r requirements.txt
 # Analyze a single MIDI file
 python -m midimon.cli analyze path/to/song.mid
 
-# Scan your Lakh dataset
-python -m midimon.cli scan "E:/lmd_full" --output creatures.json
+# Scan your Lakh dataset (Parallel Processing)
+python -m midimon.tools.scanner -i "E:/lmd_full" -o "E:/MidiMon/data/LakhLibrary" -w 8
 
 # Start the web interface
-python -m midimon.web
+python -m midimon.web.app
 ```
 
 ## 📁 Project Structure
 
 ```
 MidiMon/
+├── data/               # Data storage
+│   └── LakhLibrary/    # Organized creature library
+├── midimon/
+│   ├── core/           # Core logic (Genome, Taxonomy, Mutation)
+│   ├── tools/          # Batch processing tools (Scanner)
+│   └── web/            # Flask web interface
+```
 ├── midimon/
 │   ├── core/
 │   │   ├── genome.py      # MIDI feature extraction

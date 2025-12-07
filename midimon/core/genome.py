@@ -2,9 +2,13 @@ import mido
 import pretty_midi
 import numpy as np
 import music21
+import warnings
 from typing import Dict, List, Any, Optional
 import os
 from midimon.core.constants import PROGRAM_TO_FAMILY
+
+# Suppress music21 warnings about lyrics and instruments
+warnings.filterwarnings("ignore", module="music21.midi.translate")
 
 class MidiGenome:
     """
@@ -19,13 +23,19 @@ class MidiGenome:
         self.features = {}
 
     def load(self) -> bool:
-        """Loads the MIDI file using pretty_midi and mido."""
+        """Loads the MIDI file using pretty_midi."""
         try:
-            self.pm = pretty_midi.PrettyMIDI(self.file_path)
-            self.mido_file = mido.MidiFile(self.file_path)
+            # Check file size
+            if os.path.getsize(self.file_path) == 0:
+                return False
+
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                self.pm = pretty_midi.PrettyMIDI(self.file_path)
+                # self.mido_file = mido.MidiFile(self.file_path) # Not used
             return True
-        except Exception as e:
-            print(f"Error loading MIDI file {self.file_path}: {e}")
+        except Exception:
+            # Fail silently, let the scanner handle the failure count
             return False
 
     def analyze(self) -> Dict[str, Any]:

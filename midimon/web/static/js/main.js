@@ -4,6 +4,51 @@ document.addEventListener('DOMContentLoaded', () => {
     const loading = document.getElementById('loading');
     const result = document.getElementById('result');
 
+    // Navigation
+    const btnAnalyzer = document.getElementById('btnAnalyzer');
+    const btnParty = document.getElementById('btnParty');
+    const btnLibrary = document.getElementById('btnLibrary');
+    const btnBreeding = document.getElementById('btnBreeding');
+    const btnBattle = document.getElementById('btnBattle');
+    
+    const analyzerView = document.getElementById('analyzerView');
+    const partyView = document.getElementById('partyView');
+    const libraryView = document.getElementById('libraryView');
+    const breedingView = document.getElementById('breedingView');
+    const battleView = document.getElementById('battleView');
+
+    function switchTab(tabName) {
+        // Reset all
+        [btnAnalyzer, btnParty, btnLibrary, btnBreeding, btnBattle].forEach(b => b && b.classList.remove('active'));
+        [analyzerView, partyView, libraryView, breedingView, battleView].forEach(v => v && v.classList.add('hidden'));
+
+        // Activate selected
+        if (tabName === 'analyzer') {
+            btnAnalyzer.classList.add('active');
+            analyzerView.classList.remove('hidden');
+        } else if (tabName === 'party') {
+            btnParty.classList.add('active');
+            partyView.classList.remove('hidden');
+            loadParty();
+        } else if (tabName === 'library') {
+            btnLibrary.classList.add('active');
+            libraryView.classList.remove('hidden');
+            loadLibrary();
+        } else if (tabName === 'breeding') {
+            btnBreeding.classList.add('active');
+            breedingView.classList.remove('hidden');
+        } else if (tabName === 'battle') {
+            btnBattle.classList.add('active');
+            battleView.classList.remove('hidden');
+        }
+    }
+
+    if (btnAnalyzer) btnAnalyzer.addEventListener('click', () => switchTab('analyzer'));
+    if (btnParty) btnParty.addEventListener('click', () => switchTab('party'));
+    if (btnLibrary) btnLibrary.addEventListener('click', () => switchTab('library'));
+    if (btnBreeding) btnBreeding.addEventListener('click', () => switchTab('breeding'));
+    if (btnBattle) btnBattle.addEventListener('click', () => switchTab('battle'));
+
     // Drag & Drop handlers
     dropZone.addEventListener('click', () => fileInput.click());
     
@@ -32,8 +77,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function handleFile(file) {
-        if (!file.name.endsWith('.mid') && !file.name.endsWith('.midi')) {
-            alert('Please upload a MIDI file!');
+        const allowedExtensions = ['.mid', '.midi', '.mp3', '.wav', '.ogg'];
+        const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+        
+        if (!allowedExtensions.includes(ext)) {
+            alert('Please upload a MIDI or Audio file (MP3/WAV/OGG)!');
             return;
         }
 
@@ -41,6 +89,14 @@ document.addEventListener('DOMContentLoaded', () => {
         dropZone.classList.add('hidden');
         result.classList.add('hidden');
         loading.classList.remove('hidden');
+        
+        // Update loading text for audio
+        const loadingText = document.querySelector('#loading p');
+        if (ext !== '.mid' && ext !== '.midi') {
+            loadingText.innerText = "Converting Audio to Genome...";
+        } else {
+            loadingText.innerText = "Analyzing Genome...";
+        }
 
         const formData = new FormData();
         formData.append('file', file);
@@ -66,6 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showResult(creature, filename) {
+        currentCreature = creature; // Store for saving
         loading.classList.add('hidden');
         result.classList.remove('hidden');
 
@@ -95,14 +152,32 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (v.shape === 'Geometric') sprite.style.borderRadius = '10%';
         else if (v.shape === 'Streamlined') sprite.style.borderRadius = '40% 10%';
         else if (v.shape === 'Amorphous') sprite.style.borderRadius = '50% 30% 70% 40%';
+        else if (v.shape === 'Glitchy') {
+            sprite.style.borderRadius = '5%';
+            sprite.style.clipPath = 'polygon(20% 0%, 80% 0%, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0% 20%)';
+            sprite.style.border = '2px dashed #fff';
+        }
         else sprite.style.borderRadius = '50%'; // Blob/Default
 
         // Size logic
         const scale = Math.min(Math.max(v.size, 0.5), 1.5); // Clamp visual scale
-        sprite.style.transform = `scale(${scale})`;
+        
+        // Animation Logic
+        sprite.style.setProperty('--base-scale', scale);
+        sprite.classList.add('animated');
+        
+        // Tempo logic (BPM -> Animation Duration)
+        const bpm = creature.genome.tempo || 120;
+        // If BPM is crazy high/low, clamp it for visual sanity
+        const safeBpm = Math.min(Math.max(bpm, 40), 300);
+        const duration = 60 / safeBpm;
+        sprite.style.animationDuration = `${duration}s`;
         
         // Aura logic
-        if (v.aura === 'Chaotic Glitch') sprite.style.boxShadow = `0 0 20px ${v.color}, 5px 5px 0px #fff`;
+        if (v.aura === 'Chaotic Glitch' || v.shape === 'Glitchy') {
+            sprite.style.boxShadow = `0 0 20px ${v.color}, 5px 5px 0px #fff`;
+            sprite.style.animationName = 'glitch-pulse';
+        }
         else if (v.aura === 'Pulsing') sprite.style.boxShadow = `0 0 30px ${v.color}`;
         else sprite.style.boxShadow = `0 0 10px ${v.color}`;
     }
@@ -122,4 +197,399 @@ document.addEventListener('DOMContentLoaded', () => {
         loading.classList.add('hidden');
         dropZone.classList.remove('hidden');
     }
+
+    // Library Logic
+    let libraryData = [];
+
+    function loadLibrary() {
+        fetch('/library')
+            .then(res => res.json())
+            .then(data => {
+                libraryData = data;
+                renderLibrary(data);
+            })
+            .catch(err => console.error("Failed to load library", err));
+    }
+
+    function renderLibrary(creatures) {
+        const grid = document.getElementById('libraryGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        
+        creatures.forEach(c => {
+            const card = document.createElement('div');
+            card.className = 'library-card';
+            card.style.borderTop = `4px solid ${c.visuals.color}`;
+            
+            // Simple mini-sprite logic
+            let borderRadius = '50%';
+            if (c.visuals.shape === 'Spiky') borderRadius = '0%';
+            else if (c.visuals.shape === 'Geometric') borderRadius = '10%';
+            
+            card.innerHTML = `
+                <div class="mini-sprite" style="background-color: ${c.visuals.color}; border-radius: ${borderRadius}"></div>
+                <div class="info">
+                    <div class="type-badge" style="background-color: ${c.visuals.color}22; color: ${c.visuals.color}">${c.type}</div>
+                    <div class="key-sig">${c.genome.key_signature}</div>
+                    <div class="fname" title="${c.genome.filename}">${c.genome.filename.substring(0, 15)}...</div>
+                </div>
+            `;
+            card.onclick = () => showLibraryDetail(c);
+            grid.appendChild(card);
+        });
+    }
+    
+    // Filter Logic
+    const filterType = document.getElementById('filterType');
+    if (filterType) {
+        filterType.addEventListener('change', (e) => {
+            const type = e.target.value;
+            if (type === 'all') renderLibrary(libraryData);
+            else renderLibrary(libraryData.filter(c => c.type === type));
+        });
+    }
+    
+    const searchLib = document.getElementById('searchLibrary');
+    if (searchLib) {
+        searchLib.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            renderLibrary(libraryData.filter(c => 
+                c.genome.filename.toLowerCase().includes(term) || 
+                c.type.toLowerCase().includes(term)
+            ));
+        });
+    }
+    
+    // Breeding Logic
+    let selectedParent1 = null;
+    let selectedParent2 = null;
+    let selectingForSlot = 0; // 1 or 2
+
+    const slot1 = document.getElementById('slotParent1');
+    const slot2 = document.getElementById('slotParent2');
+    const btnBreed = document.getElementById('btnBreed');
+
+    if (slot1) {
+        slot1.addEventListener('click', () => {
+            selectingForSlot = 1;
+            switchTab('library');
+            alert("Select a creature from the Library for Parent 1");
+        });
+    }
+
+    if (slot2) {
+        slot2.addEventListener('click', () => {
+            selectingForSlot = 2;
+            switchTab('library');
+            alert("Select a creature from the Library for Parent 2");
+        });
+    }
+
+    if (btnBreed) {
+        btnBreed.addEventListener('click', () => {
+            if (!selectedParent1 || !selectedParent2) return;
+            
+            // Show loading state
+            btnBreed.innerText = "BREEDING...";
+            btnBreed.disabled = true;
+
+            fetch('/breed', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    parent1: selectedParent1.path,
+                    parent2: selectedParent2.path
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    // Show result
+                    document.getElementById('breedingResult').classList.remove('hidden');
+                    // Render offspring card (reuse showResult logic but target specific container if needed)
+                    // For simplicity, let's just switch to analyzer view to show the result
+                    switchTab('analyzer');
+                    showResult(data, "Offspring.mid");
+                }
+                btnBreed.innerText = "BREED";
+                btnBreed.disabled = false;
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Breeding failed!");
+                btnBreed.innerText = "BREED";
+                btnBreed.disabled = false;
+            });
+        });
+    }
+
+    // Update Library Click Handler
+    function showLibraryDetail(creature) {
+        if (selectingForSlot > 0) {
+            // Breeding selection
+            if (selectingForSlot === 1) {
+                selectedParent1 = creature;
+                updateSlot(slot1, creature);
+            } else {
+                selectedParent2 = creature;
+                updateSlot(slot2, creature);
+            }
+            selectingForSlot = 0;
+            switchTab('breeding');
+            checkBreedButton();
+        } else if (selectingFighter > 0) {
+            // Battle selection
+            if (selectingFighter === 1) {
+                fighter1 = creature;
+                updateFighterSlot(fighter1Card, creature);
+            } else {
+                fighter2 = creature;
+                updateFighterSlot(fighter2Card, creature);
+            }
+            selectingFighter = 0;
+            switchTab('battle');
+            checkBattleButton();
+        } else {
+            // Normal view mode
+            switchTab('analyzer');
+            showResult(creature, creature.genome.filename);
+            dropZone.classList.add('hidden');
+        }
+    }
+
+    let currentCreature = null;
+    const btnSaveToParty = document.getElementById('btnSaveToParty');
+    
+    if (btnSaveToParty) {
+        btnSaveToParty.addEventListener('click', () => {
+            if (!currentCreature) return;
+            
+            fetch('/party/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(currentCreature)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) alert(data.error);
+                else alert('Saved to Party!');
+            })
+            .catch(err => console.error(err));
+        });
+    }
+
+    function updateFighterSlot(slot, creature) {
+        slot.classList.add('filled');
+        slot.style.borderColor = creature.visuals.color;
+        
+        // Reuse the mini-sprite logic or create a bigger one
+        let borderRadius = '50%';
+        if (creature.visuals.shape === 'Spiky') borderRadius = '0%';
+        else if (creature.visuals.shape === 'Geometric') borderRadius = '10%';
+
+        slot.innerHTML = `
+            <div class="creature-card" style="border-top: 4px solid ${creature.visuals.color}; padding: 10px;">
+                <div class="mini-sprite" style="background-color: ${creature.visuals.color}; border-radius: ${borderRadius}; width: 60px; height: 60px; margin: 0 auto;"></div>
+                <div class="info" style="text-align: center; margin-top: 10px;">
+                    <div class="type-badge" style="background-color: ${creature.visuals.color}22; color: ${creature.visuals.color}">${creature.type}</div>
+                    <div style="font-size: 0.8em; margin-top: 5px;">${creature.genome.filename.substring(0, 20)}...</div>
+                    
+                    <!-- Battle HP Bar -->
+                    <div class="battle-hp-container" style="width: 100%; height: 10px; background: #333; margin-top: 5px; border-radius: 5px; overflow: hidden;">
+                        <div class="battle-hp-bar" id="hp-bar-${slot.id}" style="width: 100%; height: 100%; background: #22c55e; transition: width 0.3s;"></div>
+                    </div>
+                    <div style="font-size: 0.7em; color: #aaa;">HP: ${creature.stats.HP}</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function checkBattleButton() {
+        if (fighter1 && fighter2) {
+            btnStartBattle.disabled = false;
+        } else {
+            btnStartBattle.disabled = true;
+        }
+    }
+
+    // Battle Logic
+    let fighter1 = null;
+    let fighter2 = null;
+    let selectingFighter = 0; // 0 = none, 1 = fighter1, 2 = fighter2
+
+    const fighter1Card = document.getElementById('fighter1');
+    const fighter2Card = document.getElementById('fighter2');
+    const btnStartBattle = document.getElementById('btnStartBattle');
+    const battleLog = document.getElementById('battleLog');
+
+    if (fighter1Card) {
+        fighter1Card.addEventListener('click', () => {
+            selectingFighter = 1;
+            fighter1Card.classList.add('selected');
+            fighter2Card.classList.remove('selected');
+            switchTab('library');
+            // Add visual cue that we are selecting
+            document.querySelector('.library-grid').style.cursor = 'crosshair';
+        });
+    }
+
+    if (fighter2Card) {
+        fighter2Card.addEventListener('click', () => {
+            selectingFighter = 2;
+            fighter2Card.classList.add('selected');
+            fighter1Card.classList.remove('selected');
+            switchTab('library');
+            document.querySelector('.library-grid').style.cursor = 'crosshair';
+        });
+    }
+
+    if (btnStartBattle) {
+        btnStartBattle.addEventListener('click', () => {
+            if (!fighter1 || !fighter2) return;
+            
+            battleLog.innerHTML = '<div class="log-entry">Battle starting...</div>';
+            battleLog.classList.remove('hidden');
+            btnStartBattle.disabled = true;
+
+            fetch('/battle', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    fighter1: fighter1.genome.filename,
+                    fighter2: fighter2.genome.filename
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    battleLog.innerHTML += `<div class="log-entry damage">Error: ${data.error}</div>`;
+                } else {
+                    displayBattleLog(data.log, data.winner);
+                }
+                btnStartBattle.disabled = false;
+            })
+            .catch(err => {
+                console.error(err);
+                battleLog.innerHTML += `<div class="log-entry damage">Network Error</div>`;
+                btnStartBattle.disabled = false;
+            });
+        });
+    }
+
+    function displayBattleLog(log, winner) {
+        battleLog.innerHTML = '';
+        let delay = 0;
+        
+        // Reset HP bars
+        const bar1 = document.getElementById('hp-bar-fighter1');
+        const bar2 = document.getElementById('hp-bar-fighter2');
+        if(bar1) { bar1.style.width = '100%'; bar1.style.backgroundColor = '#22c55e'; }
+        if(bar2) { bar2.style.width = '100%'; bar2.style.backgroundColor = '#22c55e'; }
+        
+        log.forEach(entry => {
+            setTimeout(() => {
+                const div = document.createElement('div');
+                div.className = `log-entry ${entry.type || ''}`;
+                div.textContent = entry.message;
+                battleLog.appendChild(div);
+                battleLog.scrollTop = battleLog.scrollHeight;
+                
+                // Update HP Bars
+                if (entry.f1_hp !== undefined && bar1) {
+                    const pct1 = Math.max(0, (entry.f1_hp / entry.f1_max) * 100);
+                    bar1.style.width = `${pct1}%`;
+                    // Color change on low health
+                    if (pct1 < 20) bar1.style.backgroundColor = '#ef4444';
+                    else if (pct1 < 50) bar1.style.backgroundColor = '#fbbf24';
+                }
+                if (entry.f2_hp !== undefined && bar2) {
+                    const pct2 = Math.max(0, (entry.f2_hp / entry.f2_max) * 100);
+                    bar2.style.width = `${pct2}%`;
+                    if (pct2 < 20) bar2.style.backgroundColor = '#ef4444';
+                    else if (pct2 < 50) bar2.style.backgroundColor = '#fbbf24';
+                }
+                
+            }, delay);
+            delay += 800; // Slower delay to follow the action
+        });
+
+        setTimeout(() => {
+            const winDiv = document.createElement('div');
+            winDiv.className = 'log-entry win';
+            winDiv.textContent = `Winner: ${winner}!`;
+            battleLog.appendChild(winDiv);
+            battleLog.scrollTop = battleLog.scrollHeight;
+        }, delay);
+    }
+
+    // Party Logic
+    function loadParty() {
+        fetch('/party')
+            .then(res => res.json())
+            .then(data => {
+                renderParty(data);
+            })
+            .catch(err => console.error("Failed to load party", err));
+    }
+
+    function renderParty(creatures) {
+        const grid = document.getElementById('partyGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        
+        if (creatures.length === 0) {
+            grid.innerHTML = '<p>Your party is empty. Go analyze some music!</p>';
+            return;
+        }
+        
+        creatures.forEach((c, index) => {
+            const card = document.createElement('div');
+            card.className = 'library-card';
+            card.style.borderTop = `4px solid ${c.visuals.color}`;
+            
+            // Simple mini-sprite logic
+            let borderRadius = '50%';
+            if (c.visuals.shape === 'Spiky') borderRadius = '0%';
+            else if (c.visuals.shape === 'Geometric') borderRadius = '10%';
+            else if (c.visuals.shape === 'Glitchy') borderRadius = '5%';
+            
+            card.innerHTML = `
+                <div class="mini-sprite" style="background-color: ${c.visuals.color}; border-radius: ${borderRadius}; box-shadow: 0 0 10px ${c.visuals.color}"></div>
+                <h3>${c.genome.filename}</h3>
+                <p class="type-badge">${c.type}</p>
+                <div class="mini-stats">
+                    <span>HP: ${c.stats.HP}</span>
+                    <span>ATK: ${c.stats.Attack}</span>
+                    <span>SPD: ${c.stats.Speed}</span>
+                </div>
+                <button class="btn-remove" onclick="removeFromParty(${index})">Release</button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // Expose to global scope for onclick
+    window.removeFromParty = function(index) {
+        if (!confirm('Are you sure you want to release this creature?')) return;
+        
+        fetch('/party/remove', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ index: index })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) alert(data.error);
+            else loadParty(); // Reload
+        })
+        .catch(err => console.error(err));
+    };
+
+    // Hook into createCard to handle selection
+    // We need to modify the existing createCard or the place where it's called
+    // Since createCard is likely inside loadLibrary or similar, we need to find it.
 });

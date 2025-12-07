@@ -11,67 +11,149 @@
     <div class="container">
         <header>
             <h1>🎵 MidiMon 🐉</h1>
-            <p>Drop a MIDI file to discover the creature inside!</p>
+            <nav>
+                <button id="btnAnalyzer" class="nav-btn active">Analyzer</button>
+                <button id="btnParty" class="nav-btn">My Party</button>
+                <button id="btnLibrary" class="nav-btn">Library</button>
+                <button id="btnBreeding" class="nav-btn">Breeding</button>
+                <button id="btnBattle" class="nav-btn">Battle</button>
+            </nav>
         </header>
 
-        <div class="upload-zone" id="dropZone">
-            <p>Drag & Drop MIDI file here or Click to Upload</p>
-            <input type="file" id="fileInput" accept=".mid,.midi" hidden>
+        <div id="analyzerView">
+            <p class="subtitle">Drop a MIDI or Audio file to discover the creature inside!</p>
+            <div class="upload-zone" id="dropZone">
+                <p>Drag & Drop MIDI/MP3/WAV file here or Click to Upload</p>
+                <input type="file" id="fileInput" accept=".mid,.midi,.mp3,.wav,.ogg" hidden>
+            </div>
+
+            <div id="loading" class="hidden">
+                <div class="spinner"></div>
+                <p>Analyzing Genome...</p>
+            </div>
+
+            <div id="result" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 id="creatureType">UNKNOWN TYPE</h2>
+                        <span id="creatureFile" class="filename">song.mid</span>
+                    </div>
+                    
+                    <div class="visual-container" id="visualContainer">
+                        <!-- Creature Sprite will be drawn here -->
+                        <div id="creatureSprite"></div>
+                    </div>
+
+                    <div class="stats-container">
+                        <div class="stat-row">
+                            <span class="stat-label">HP</span>
+                            <div class="stat-bar-bg"><div class="stat-bar" id="barHP"></div></div>
+                            <span class="stat-val" id="valHP">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">ATK</span>
+                            <div class="stat-bar-bg"><div class="stat-bar" id="barAttack"></div></div>
+                            <span class="stat-val" id="valAttack">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">DEF</span>
+                            <div class="stat-bar-bg"><div class="stat-bar" id="barDefense"></div></div>
+                            <span class="stat-val" id="valDefense">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">SPD</span>
+                            <div class="stat-bar-bg"><div class="stat-bar" id="barSpeed"></div></div>
+                            <span class="stat-val" id="valSpeed">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">S.ATK</span>
+                            <div class="stat-bar-bg"><div class="stat-bar" id="barSpAtk"></div></div>
+                            <span class="stat-val" id="valSpAtk">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">S.DEF</span>
+                            <div class="stat-bar-bg"><div class="stat-bar" id="barSpDef"></div></div>
+                            <span class="stat-val" id="valSpDef">0</span>
+                        </div>
+                    </div>
+
+                    <div class="traits-box">
+                        <p id="visualDesc">A strange creature...</p>
+                    </div>
+
+                    <button id="btnSaveToParty" class="action-btn">Save to Party</button>
+                </div>
+            </div>
         </div>
 
-        <div id="loading" class="hidden">
-            <div class="spinner"></div>
-            <p>Analyzing Genome...</p>
+        <div id="partyView" class="hidden">
+            <h2>My Party</h2>
+            <div id="partyGrid" class="creature-grid">
+                <!-- Party items will be injected here -->
+            </div>
         </div>
 
-        <div id="result" class="hidden">
-            <div class="card">
-                <div class="card-header">
-                    <h2 id="creatureType">UNKNOWN TYPE</h2>
-                    <span id="creatureFile" class="filename">song.mid</span>
-                </div>
-                
-                <div class="visual-container" id="visualContainer">
-                    <!-- Creature Sprite will be drawn here -->
-                    <div id="creatureSprite"></div>
-                </div>
+        <div id="libraryView" class="hidden">
+            <div class="library-controls">
+                <input type="text" id="searchLibrary" placeholder="Search creatures...">
+                <select id="filterType">
+                    <option value="all">All Types</option>
+                    <option value="Harmonic">Harmonic</option>
+                    <option value="Melodic">Melodic</option>
+                    <option value="Percussive">Percussive</option>
+                    <option value="Symphonic">Symphonic</option>
+                    <option value="Dissonant">Dissonant</option>
+                    <option value="Ambient">Ambient</option>
+                    <option value="Glitch">Glitch</option>
+                </select>
+            </div>
+            <div id="libraryGrid" class="creature-grid">
+                <!-- Library items will be injected here -->
+            </div>
+        </div>
 
-                <div class="stats-container">
-                    <div class="stat-row">
-                        <span class="stat-label">HP</span>
-                        <div class="stat-bar-bg"><div class="stat-bar" id="barHP"></div></div>
-                        <span class="stat-val" id="valHP">0</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">ATK</span>
-                        <div class="stat-bar-bg"><div class="stat-bar" id="barAttack"></div></div>
-                        <span class="stat-val" id="valAttack">0</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">DEF</span>
-                        <div class="stat-bar-bg"><div class="stat-bar" id="barDefense"></div></div>
-                        <span class="stat-val" id="valDefense">0</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">SPD</span>
-                        <div class="stat-bar-bg"><div class="stat-bar" id="barSpeed"></div></div>
-                        <span class="stat-val" id="valSpeed">0</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">S.ATK</span>
-                        <div class="stat-bar-bg"><div class="stat-bar" id="barSpAtk"></div></div>
-                        <span class="stat-val" id="valSpAtk">0</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">S.DEF</span>
-                        <div class="stat-bar-bg"><div class="stat-bar" id="barSpDef"></div></div>
-                        <span class="stat-val" id="valSpDef">0</span>
-                    </div>
+        <div id="breedingView" class="hidden">
+            <p class="subtitle">Combine two creatures to create a new species!</p>
+            
+            <div class="breeding-slots">
+                <div class="slot" id="slotParent1">
+                    <div class="slot-placeholder">Select Parent 1</div>
                 </div>
+                <div class="plus-sign">+</div>
+                <div class="slot" id="slotParent2">
+                    <div class="slot-placeholder">Select Parent 2</div>
+                </div>
+            </div>
 
-                <div class="traits-box">
-                    <p id="visualDesc">A strange creature...</p>
+            <button id="btnBreed" class="action-btn" disabled>BREED</button>
+
+            <div id="breedingResult" class="hidden">
+                <h3>Offspring Created!</h3>
+                <div class="card" id="offspringCard">
+                    <!-- Result will be injected here -->
                 </div>
+            </div>
+        </div>
+
+        <div id="battleView" class="hidden">
+            <p class="subtitle">Battle Arena</p>
+            
+            <div class="battle-arena">
+                <div class="fighter-card" id="fighter1">
+                    <div class="fighter-placeholder">Select Fighter 1</div>
+                </div>
+                <div class="vs-badge">VS</div>
+                <div class="fighter-card" id="fighter2">
+                    <div class="fighter-placeholder">Select Fighter 2</div>
+                </div>
+            </div>
+
+            <div class="battle-controls">
+                <button id="btnStartBattle" class="action-btn" disabled>FIGHT!</button>
+            </div>
+
+            <div id="battleLog" class="battle-log hidden">
+                <!-- Battle events will appear here -->
             </div>
         </div>
     </div>

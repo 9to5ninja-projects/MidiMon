@@ -28,10 +28,16 @@ class Taxonomist:
         melodic_complexity = genome.get("melodic_complexity", 0)
         note_density = genome.get("note_density", 0)
         
+        # 0. Glitch (New - Artifacts/Chaos)
+        # Extremely high density and complexity, likely from noise or bad conversion
+        if note_density > 8.0 and melodic_complexity > 0.8:
+            return "Glitch"
+
         # 1. Percussive (Fire)
         # High percentage of percussive instruments OR very high rhythmic entropy
+        # Increased threshold to 0.6 to prevent hybrid tracks from always being Percussive
         percussive_score = families.get("Percussive", 0) + families.get("Chromatic Percussion", 0)
-        if percussive_score > 0.4 or rhythmic_entropy > 0.8:
+        if percussive_score > 0.6 or rhythmic_entropy > 0.85:
             return "Percussive"
 
         # 2. Symphonic (Dragon/Light)
@@ -55,8 +61,12 @@ class Taxonomist:
         # 5. Dissonant (Dark)
         # High entropy but not percussive? Or maybe based on key confidence (if we had it)
         # For now, let's use a combination of high complexity and high entropy
-        if melodic_complexity > 0.7 and rhythmic_entropy > 0.7:
+        # LOWERED THRESHOLD: 0.6 -> 0.45 for entropy, 0.6 for complexity
+        # Based on stats: Entropy 90th percentile is 0.45, so this makes top 10% entropy + high complexity = Dissonant
+        # FURTHER ADJUSTMENT: Lower complexity threshold to 0.5 to catch more "weird" files
+        if melodic_complexity > 0.5 and rhythmic_entropy > 0.4:
             return "Dissonant"
+
 
         # 6. Harmonic (Water)
         # Default fallback, or high Piano/Organ/Pad usage without being Ambient
@@ -67,7 +77,12 @@ class Taxonomist:
         Calculates base stats (0-255) based on genome features.
         """
         # Normalize features to 0-1 range roughly
-        tempo = min(genome.get("tempo", 120) / 200.0, 1.0)
+        # Tempo: 120 BPM should be average (~0.5), 240 BPM max (1.0)
+        # Previous: tempo / 200.0 -> 120/200 = 0.6. 200+ = 1.0.
+        # New: Sigmoid-like or just wider range. Let's map 60-180 to 0.2-0.8
+        raw_tempo = genome.get("tempo", 120)
+        tempo = min(max((raw_tempo - 40) / 200.0, 0.1), 1.0) # 40bpm -> 0.0, 240bpm -> 1.0
+        
         density = min(genome.get("note_density", 5) / 20.0, 1.0)
         complexity = genome.get("melodic_complexity", 0.5)
         entropy = genome.get("rhythmic_entropy", 0.5)
@@ -81,6 +96,14 @@ class Taxonomist:
         speed = int(tempo * 255)
         sp_atk = int(complexity * 255)
         sp_def = int(entropy * 255) # High entropy = hard to hit/predict
+
+        # Ensure minimum stats
+        hp = max(10, hp)
+        attack = max(10, attack)
+        defense = max(10, defense)
+        speed = max(10, speed)
+        sp_atk = max(10, sp_atk)
+        sp_def = max(10, sp_def)
 
         # Type Bonuses
         if creature_type == "Percussive":
@@ -106,6 +129,13 @@ class Taxonomist:
             attack = min(int(attack * 1.3), 255)
             defense = int(defense * 0.8)
             sp_atk = min(int(sp_atk * 1.2), 255)
+        elif creature_type == "Glitch":
+            # Glass Cannon: Extreme Attack/Sp.Atk, Low HP/Defense
+            attack = min(int(attack * 1.5), 255)
+            sp_atk = min(int(sp_atk * 1.5), 255)
+            hp = int(hp * 0.5)
+            defense = int(defense * 0.5)
+            # Self-damage mechanic would be handled in BattleArena
 
         return {
             "HP": max(10, hp),
